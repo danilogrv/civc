@@ -126,7 +126,7 @@ nav a[aria-current=page]{background:var(--onacc);color:var(--acc)}
   .rev .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;background:var(--line)}
   .rev .rc{background:var(--bg);padding:18px}
   .rev .rc>span{font-size:14px;color:var(--mut);font-weight:600}
-  .rev .rc>b{display:block;font-size:clamp(22px,2.4vw,32px);font-weight:800;line-height:1.1;margin:4px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rev .rc{min-width:0}.rev .rc>b{display:block;font-size:clamp(22px,2.4vw,32px);max-width:100%;font-weight:800;line-height:1.1;margin:4px 0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .rev .rc.tot>b{color:var(--acc)}.rc.anu>b{color:#3ee08a}
   .rev .sp{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-variant-numeric:tabular-nums}
   .rev .sp i{font-style:normal;font-weight:800}
@@ -926,5 +926,7 @@ $('gtb').onclick=async()=>{const tk=$('gt').value.trim(),b=$('gtb');if(!tk){msg(
 $('gu').focus()})();</script>
 <script>(function(){function al(){document.body.classList.remove('navrow');const sm=document.querySelector('header small'),cr=document.querySelector('header .cred');if(!sm||!cr)return;sm.style.transform='';
 const a=sm.getBoundingClientRect(),b=cr.getBoundingClientRect();if(!b.height||!a.height)return;const d=Math.round(b.bottom-a.bottom);if(d>0&&d<=48)sm.style.transform='translateY('+d+'px)';const nv=document.querySelector('header nav'),h1=document.querySelector('header h1');if(nv&&h1)document.body.classList.toggle('navrow',nv.getBoundingClientRect().top>=h1.getBoundingClientRect().bottom-2)}
-addEventListener('resize',al);addEventListener('load',al);document.fonts&&document.fonts.ready.then(al);setTimeout(al,300)})();</script></body>
+addEventListener('resize',al);addEventListener('load',al);document.fonts&&document.fonts.ready.then(al);setTimeout(al,300)})();</script><script>(function(){function fit(){const bs=[...document.querySelectorAll('.rev .rc>b')];let mn=99;bs.forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize),n=0;const rg=document.createRange();rg.selectNodeContents(b);const zm=b.getBoundingClientRect().width/(b.clientWidth||1);while(rg.getBoundingClientRect().width>(b.clientWidth-10)*zm&&f>14&&n<40){f-=1;b.style.fontSize=f+'px';n++}mn=Math.min(mn,f)});if(bs.length&&mn<parseFloat(getComputedStyle(bs[0]).fontSize)+0.01)bs.forEach(b=>b.style.fontSize=mn+'px')}
+let t;const go=()=>{clearTimeout(t);t=setTimeout(fit,30)};addEventListener('resize',go);document.fonts&&document.fonts.ready.then(go);
+const st=()=>{const r=document.getElementById('rev');if(r)new MutationObserver(go).observe(r,{childList:true,subtree:true,characterData:true});else setTimeout(st,300)};st()})();</script></body>
 </html>

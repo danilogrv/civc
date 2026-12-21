@@ -846,7 +846,7 @@ if(ZM!==1){const m=document.querySelector('main');if(m)m.style.zoom=String(ZM)}
 <input id="gp" type="password" placeholder="Senha" aria-label="Senha" required>
 <button id="gb" type="submit">Entrar</button></div>
 <div id="gStep2" hidden><p>Para salvar seus lançamentos no GitHub, informe o token de acesso ao repositório <b>civc</b>. Ele fica guardado só neste navegador, protegido pela sua senha.</p>
-<input id="gt" type="password" placeholder="Token do GitHub (github_pat_…)" aria-label="Token do GitHub">
+<input id="gt" type="text" name="civc-gh-token" autocomplete="off" autocapitalize="none" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Cole aqui o token (github_pat_…)" aria-label="Token do GitHub">
 <button id="gtb" type="button">Salvar token e entrar</button>
 <button id="gro" type="button" class="g2">Entrar só para consulta</button>
 <a class="glk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Gerar um token no GitHub</a></div>
@@ -892,7 +892,7 @@ function start(mode){
       delete:async()=>{if(D[c])delete D[c][id];emit(c);queue()}}}};
   if(mode==='edit'){const e=$('ghst');if(e){e.hidden=false;st(S.doc.salvoEm?'Dados de '+new Date(S.doc.salvoEm).toLocaleString('pt-BR'):'Pronto')}}
   const sc=document.createElement('script');sc.textContent=$('appjs').textContent;document.body.appendChild(sc);$('gate').remove()}
-async function tokenOk(tk){try{const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk}});if(!r.ok)return false;const j=await r.json();return!!(j.permissions&&j.permissions.push)}catch{return false}}
+async function tokenOk(tk){try{const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`,{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tk}});if(r.ok)return'';if(r.status===401)return'Token inválido ou vencido. Confira se copiou o código inteiro (começa com github_pat_).';if(r.status===404||r.status===403)return'O token não tem acesso ao repositório civc. Gere outro marcando o civc em Repository access.';return'Não consegui validar o token (erro '+r.status+').'}catch{return'Sem conexão com o GitHub. Tente de novo.'}}
 async function login(u,pw){
   const lk=localStorage.getItem('civc_tk_'+u);let tk=null;
   if(lk&&u==='danilo'){try{const o=JSON.parse(lk);tk=td.decode(await dec(await pk(pw,o.s,o.n),o))}catch{tk=null}}
@@ -902,12 +902,12 @@ async function login(u,pw){
   S.data=JSON.parse(td.decode(await dec(S.K,doc.d)));S.doc=doc;S.sha=sha;S.pw=pw;S.u=u;
   if(u!=='danilo')return start('ro');
   if(tk){S.tk=tk;if(!sha){const r=await fetchDoc(tk);S.sha=r.sha}return start('edit')}
-  $('gStep1').hidden=true;$('gStep2').hidden=false;msg('');$('gt').focus()}
+  $('gStep1').hidden=true;$('gStep2').hidden=false;msg('');$('gt').value='';setTimeout(()=>{$('gt').value='';$('gt').focus()},60)}
 $('gf').addEventListener('submit',async e=>{e.preventDefault();if(!$('gStep1').hidden){const b=$('gb');b.disabled=true;msg('Verificando…');
   try{await login($('gu').value.trim().toLowerCase(),$('gp').value)}catch(err){msg('Usuário ou senha incorretos.');b.disabled=false;$('gp').select()}}});
 $('gro').onclick=()=>start('ro');
-$('gtb').onclick=async()=>{const tk=$('gt').value.trim(),b=$('gtb');if(!tk){msg('Cole o token do GitHub.');return}b.disabled=true;msg('Validando o token…');
-  if(!await tokenOk(tk)){msg('Token sem permissão de escrita no repositório civc.');b.disabled=false;return}
+$('gtb').onclick=async()=>{const tk=$('gt').value.trim(),b=$('gtb');if(!tk){msg('Cole o token do GitHub.');return}if(!/^(github_pat_|ghp_)/.test(tk)){msg('Isso não parece um token do GitHub. Ele começa com github_pat_ (o navegador pode ter preenchido o campo sozinho).');return}b.disabled=true;msg('Validando o token…');
+  const er=await tokenOk(tk);if(er){msg(er);b.disabled=false;return}
   const s=crypto.getRandomValues(new Uint8Array(16)),n=200000,o=await enc(await pk(S.pw,s,n),te.encode(tk));o.s=b64(s);o.n=n;
   localStorage.setItem('civc_tk_danilo',JSON.stringify(o));S.tk=tk;const r=await fetchDoc(tk);S.sha=r.sha;start('edit')};
 $('gu').focus()})();</script>
